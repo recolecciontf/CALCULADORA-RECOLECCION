@@ -46,6 +46,8 @@ Abre el enlace en Safari, pulsa **Compartir** y después **Añadir a pantalla de
 
 - Si rellenas los seis valores, calcula el coste real por kg.
 - Si dejas vacío exactamente un valor, calcula ese dato.
+- La finca, el encargado, la especie y la variedad son obligatorios para guardar.
+- Las variedades disponibles cambian automáticamente según la especie seleccionada.
 - Las personas y las cajas se redondean hacia arriba.
 - El margen permitido es `0,005 €/kg`.
 - Si no hay cobertura, la jornada queda guardada en el móvil.

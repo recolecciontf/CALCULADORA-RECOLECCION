@@ -1,9 +1,37 @@
 const IDS=["people","hours","hourlyRate","boxes","kgPerBox","targetCost"];
 const MARGIN=.005;
 const DEFAULT_SCRIPT_URL="https://script.google.com/macros/s/AKfycbySe4OsIYbMhe210vPvphOR41QRdY0aJauRFtSvM410_oRYvASQbAeEqgeebkd_EJi_hw/exec";
+const VARIETIES={
+  "Limón":["Fino","Verna","Rodrejo","Fino verde","Eureka","Otra variedad"],
+  "Naranja":["Salustiana","Navelina","Valencia Late","Powell","Navel","Navelate","Lane Late","Sanguinelli","Otra variedad"],
+  "Uva":["Blanca","Roja","Otra variedad"],
+  "Mandarina":["Nadorcott","Tango","Clemenvilla","Orri","Ortanique","Nova","Otra variedad"],
+  "Clementina":["Clemenules","Oronules","Clemenrubí","Orogrande","Otra variedad"],
+  "Pomelo":["Star Ruby","Otra variedad"],
+  "Lima":[],
+  "Granada":["Mollar","Acco","Wonderful","Valenciana","Otra variedad"]
+};
 const $=id=>document.getElementById(id);
 const fields=Object.fromEntries(IDS.map(id=>[id,$(id)]));
 let current=null;
+
+function updateVarieties(selected=""){
+  const species=$("species").value;
+  const options=VARIETIES[species]||[];
+  const noVariety=species==="Lima";
+  $("variety").innerHTML="";
+  const first=document.createElement("option");
+  first.value=noVariety?"No aplica":"";
+  first.textContent=noVariety?"No aplica":species?"Selecciona una variedad":"Selecciona primero la especie";
+  $("variety").appendChild(first);
+  options.forEach(name=>{
+    const option=document.createElement("option");
+    option.value=name;option.textContent=name;
+    $("variety").appendChild(option);
+  });
+  $("variety").disabled=!species||noVariety;
+  $("variety").value=noVariety?"No aplica":options.includes(selected)?selected:"";
+}
 
 const parse=value=>{
   let s=String(value??"").trim().replace(/\s/g,"");
@@ -72,13 +100,15 @@ function resetResult(error){
   if(error){$("message").textContent=error;$("message").hidden=false;}
 }
 function saveDraft(){
-  const draft={farm:$("farm").value,manager:$("manager").value,date:$("date").value,...Object.fromEntries(IDS.map(id=>[id,fields[id].value]))};
+  const draft={farm:$("farm").value,manager:$("manager").value,date:$("date").value,species:$("species").value,variety:$("variety").value,...Object.fromEntries(IDS.map(id=>[id,fields[id].value]))};
   localStorage.setItem("recoleccionDraft",JSON.stringify(draft));
 }
 function restore(){
   try{
     const d=JSON.parse(localStorage.getItem("recoleccionDraft")||"{}");
     ["farm","manager","date",...IDS].forEach(id=>{if(d[id]!==undefined)$(id).value=d[id];});
+    if(d.species)$("species").value=d.species;
+    updateVarieties(d.variety||"");
   }catch{}
   $("scriptUrl").value=localStorage.getItem("recoleccionScriptUrl")||DEFAULT_SCRIPT_URL;
   if(!$("date").value)$("date").value=new Date().toISOString().slice(0,10);
@@ -88,7 +118,7 @@ const queue=()=>JSON.parse(localStorage.getItem("recoleccionQueue")||"[]");
 const setQueue=q=>{localStorage.setItem("recoleccionQueue",JSON.stringify(q));updatePending();};
 function updatePending(){$("pendingCount").textContent=queue().length;}
 function payload(){
-  return {...current,timestamp:new Date().toISOString(),margin:MARGIN,status:current.solvedField==="targetCost"?"calculado":current.difference<=MARGIN?"dentro del margen":"fuera del margen"};
+  return {...current,species:$("species").value,variety:$("variety").value,timestamp:new Date().toISOString(),margin:MARGIN,status:current.solvedField==="targetCost"?"calculado":current.difference<=MARGIN?"dentro del margen":"fuera del margen"};
 }
 async function transmit(item){
   const url=localStorage.getItem("recoleccionScriptUrl")||DEFAULT_SCRIPT_URL;
@@ -97,9 +127,24 @@ async function transmit(item){
 }
 async function saveJourney(){
   if(!current)return;
+  if(!$("farm").value.trim()){
+    toast("Escribe la finca antes de guardar.");
+    $("farm").focus();
+    return;
+  }
   if(!$("manager").value.trim()){
     toast("Escribe el nombre del encargado antes de guardar.");
     $("manager").focus();
+    return;
+  }
+  if(!$("species").value){
+    toast("Selecciona la especie antes de guardar.");
+    $("species").focus();
+    return;
+  }
+  if(!$("variety").value){
+    toast("Selecciona la variedad antes de guardar.");
+    $("variety").focus();
     return;
   }
   const item=payload();
@@ -124,9 +169,11 @@ IDS.forEach(id=>fields[id].addEventListener("input",()=>{saveDraft();calculate()
     current.date=$("date").value;
   }
 }));
+$("species").addEventListener("change",()=>{updateVarieties();saveDraft();});
+$("variety").addEventListener("change",saveDraft);
 $("saveBtn").addEventListener("click",saveJourney);
 $("syncBtn").addEventListener("click",sync);
-$("clearBtn").addEventListener("click",()=>{IDS.forEach(id=>fields[id].value=id==="kgPerBox"?"18,5":"");$("farm").value="";$("manager").value="";saveDraft();calculate();});
+$("clearBtn").addEventListener("click",()=>{IDS.forEach(id=>fields[id].value=id==="kgPerBox"?"18,5":"");$("farm").value="";$("manager").value="";$("species").value="";updateVarieties();saveDraft();calculate();});
 $("saveSettings").addEventListener("click",()=>{const url=$("scriptUrl").value.trim();localStorage.setItem("recoleccionScriptUrl",url||DEFAULT_SCRIPT_URL);$("scriptUrl").value=url||DEFAULT_SCRIPT_URL;toast("Configuración guardada.");sync();});
 addEventListener("online",network);addEventListener("offline",network);
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js"));

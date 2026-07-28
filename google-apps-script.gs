@@ -21,7 +21,9 @@ function doPost(e) {
       data.margin,
       data.status,
       data.solvedField || '',
-      data.manager || ''
+      data.manager || '',
+      data.species || '',
+      data.variety || ''
     ]);
     return json_({ ok: true });
   } catch (error) {
@@ -39,14 +41,17 @@ function getSheet_() {
       'Horas por persona', 'Coste por hora (€)', 'Cajas', 'Kg por caja',
       'Kg totales', 'Coste total (€)', 'Objetivo (€/kg)',
       'Coste real (€/kg)', 'Diferencia (€/kg)', 'Margen (€/kg)',
-      'Estado', 'Campo calculado', 'Encargado'
+      'Estado', 'Campo calculado', 'Encargado', 'Especie', 'Variedad'
     ]);
     sheet.setFrozenRows(1);
-    sheet.getRange(1, 1, 1, 17).setFontWeight('bold').setBackground('#3d3d3f').setFontColor('#ffffff');
-    sheet.autoResizeColumns(1, 17);
-  } else if (!sheet.getRange(1, 17).getValue()) {
-    sheet.getRange(1, 17).setValue('Encargado').setFontWeight('bold').setBackground('#3d3d3f').setFontColor('#ffffff');
+    sheet.getRange(1, 1, 1, 19).setFontWeight('bold').setBackground('#3d3d3f').setFontColor('#ffffff');
+    sheet.autoResizeColumns(1, 19);
   }
+  sheet.getRange(1, 17, 1, 3)
+    .setValues([['Encargado', 'Especie', 'Variedad']])
+    .setFontWeight('bold')
+    .setBackground('#3d3d3f')
+    .setFontColor('#ffffff');
   return sheet;
 }
 

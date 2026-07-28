@@ -33,7 +33,7 @@
     <form id="calculator" novalidate>
       <section class="card context-card">
         <label class="field field-wide">
-          <span>Finca <small>opcional</small></span>
+          <span>Finca <small>obligatorio</small></span>
           <input id="farm" autocomplete="off" placeholder="Ej. El Molino">
         </label>
         <label class="field field-wide">
@@ -43,6 +43,26 @@
         <label class="field">
           <span>Fecha</span>
           <input id="date" type="date">
+        </label>
+        <label class="field">
+          <span>Especie <small>obligatorio</small></span>
+          <select id="species">
+            <option value="">Selecciona una especie</option>
+            <option>Limón</option>
+            <option>Naranja</option>
+            <option>Uva</option>
+            <option>Mandarina</option>
+            <option>Clementina</option>
+            <option>Pomelo</option>
+            <option>Lima</option>
+            <option>Granada</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Variedad <small>obligatorio</small></span>
+          <select id="variety" disabled>
+            <option value="">Selecciona primero la especie</option>
+          </select>
         </label>
       </section>
 

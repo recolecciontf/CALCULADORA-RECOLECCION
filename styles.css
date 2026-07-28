@@ -12,3 +12,6 @@
 @media(max-width:720px){.brand>div:not(.brand-mark){display:none}.brand-mark{display:block!important}}
 .context-card{grid-template-columns:1.2fr 1.2fr .8fr}
 @media(max-width:720px){.context-card{grid-template-columns:1fr}}
+select{width:100%;font:inherit;color:var(--ink);background:#f8faf8;border:1.5px solid var(--line);border-radius:12px;min-height:52px;padding:0 38px 0 15px;outline:none;transition:.2s}
+select:focus{border-color:var(--green-2);box-shadow:0 0 0 3px rgba(115,159,40,.12);background:white}
+select:disabled{color:var(--muted);opacity:.7}
