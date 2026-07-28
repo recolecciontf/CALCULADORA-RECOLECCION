@@ -1,0 +1,15 @@
+{
+  "name": "Coste de recolección",
+  "short_name": "Recolección",
+  "description": "Planificador de cuadrillas y coste de recolección",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f1e8",
+  "theme_color": "#3d3d3f",
+  "lang": "es",
+  "icons": [
+    {"src":"./icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},
+    {"src":"./icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+  ]
+}

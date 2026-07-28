@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#3d3d3f">
+  <meta name="description" content="Calculadora de coste de recolección">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Coste de recolección</title>
+</head>
+<body>
+  <header class="brand">
+    <div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div>
+      <p>Herramienta de campo</p>
+      <h1>Coste de recolección</h1>
+    </div>
+    <span id="networkBadge" class="badge">En línea</span>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div>
+        <span class="eyebrow">PLANIFICADOR DE CUADRILLAS</span>
+        <h2>Rellena lo que sabes.<br><em>Deja un dato vacío.</em></h2>
+      </div>
+      <p>La aplicación calculará automáticamente el dato que falta. Si completas todos los campos, obtendrás el coste real por kilo.</p>
+    </section>
+
+    <form id="calculator" novalidate>
+      <section class="card context-card">
+        <label class="field field-wide">
+          <span>Finca <small>opcional</small></span>
+          <input id="farm" autocomplete="off" placeholder="Ej. El Molino">
+        </label>
+        <label class="field">
+          <span>Fecha</span>
+          <input id="date" type="date">
+        </label>
+      </section>
+
+      <section class="card">
+        <div class="section-heading">
+          <div><span class="step">01</span><h3>Coste de la cuadrilla</h3></div>
+          <p>Deja vacío el valor que quieras averiguar.</p>
+        </div>
+        <div class="grid">
+          <label class="field">
+            <span>Personas</span>
+            <div class="input-shell"><input id="people" inputmode="decimal" placeholder="¿?"><b>personas</b></div>
+          </label>
+          <label class="field">
+            <span>Horas por persona</span>
+            <div class="input-shell"><input id="hours" inputmode="decimal" placeholder="¿?"><b>h</b></div>
+          </label>
+          <label class="field">
+            <span>Coste por hora</span>
+            <div class="input-shell"><input id="hourlyRate" inputmode="decimal" placeholder="¿?"><b>€/h</b></div>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-heading">
+          <div><span class="step">02</span><h3>Producción esperada</h3></div>
+          <p>El peso por caja puede modificarse.</p>
+        </div>
+        <div class="grid">
+          <label class="field">
+            <span>Número de cajas</span>
+            <div class="input-shell"><input id="boxes" inputmode="decimal" placeholder="¿?"><b>cajas</b></div>
+          </label>
+          <label class="field">
+            <span>Peso por caja</span>
+            <div class="input-shell"><input id="kgPerBox" inputmode="decimal" value="18,5" placeholder="¿?"><b>kg</b></div>
+          </label>
+          <label class="field target">
+            <span>Coste objetivo</span>
+            <div class="input-shell"><input id="targetCost" inputmode="decimal" placeholder="¿?"><b>€/kg</b></div>
+          </label>
+        </div>
+        <p class="margin-note"><span></span> Margen permitido: <strong>0,005 €/kg</strong> (medio céntimo)</p>
+      </section>
+
+      <div id="message" class="message" role="alert" hidden></div>
+
+      <section id="result" class="result" aria-live="polite">
+        <div class="result-top">
+          <div>
+            <span id="resultLabel">Coste estimado</span>
+            <strong id="resultValue">—</strong>
+          </div>
+          <span id="statusPill" class="status neutral">Introduce los datos</span>
+        </div>
+        <div id="resultHint" class="result-hint">Completa todos los campos o deja solo uno vacío.</div>
+        <div class="metrics">
+          <div><span>Coste total</span><b id="totalCost">—</b></div>
+          <div><span>Kilos totales</span><b id="totalKg">—</b></div>
+          <div><span>Diferencia</span><b id="difference">—</b></div>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button type="button" id="saveBtn" class="primary" disabled>Guardar jornada <span>→</span></button>
+        <button type="button" id="clearBtn" class="secondary">Limpiar datos</button>
+      </div>
+    </form>
+
+    <section class="sync-panel">
+      <div>
+        <span id="pendingCount" class="pending-count">0</span>
+        <div><strong>Jornadas pendientes</strong><p>Se enviarán cuando vuelva la cobertura.</p></div>
+      </div>
+      <button id="syncBtn" type="button">Sincronizar ahora</button>
+    </section>
+
+    <details class="settings">
+      <summary>Configuración de Google Sheets</summary>
+      <div>
+        <label class="field">
+          <span>URL de Google Apps Script</span>
+          <input id="scriptUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+        </label>
+        <button id="saveSettings" type="button" class="secondary">Guardar configuración</button>
+        <p>Solo se configura una vez en cada móvil. La dirección queda guardada en el dispositivo.</p>
+      </div>
+    </details>
+  </main>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
