@@ -60,7 +60,7 @@ function calculate(){
   if(solved==="targetCost"){status.textContent="Coste calculado";status.classList.add("good");}
   else if(difference<=MARGIN){status.textContent=difference<=0?"Por debajo del objetivo":"Dentro del margen";status.classList.add("good");}
   else{status.textContent="Supera el margen";status.classList.add("bad");}
-  current={...v,farm:$("farm").value.trim(),date:$("date").value,totalCost,totalKg,realCost,difference,solvedField:solved||""};
+  current={...v,farm:$("farm").value.trim(),manager:$("manager").value.trim(),date:$("date").value,totalCost,totalKg,realCost,difference,solvedField:solved||""};
   $("saveBtn").disabled=false;
 }
 
@@ -72,13 +72,13 @@ function resetResult(error){
   if(error){$("message").textContent=error;$("message").hidden=false;}
 }
 function saveDraft(){
-  const draft={farm:$("farm").value,date:$("date").value,...Object.fromEntries(IDS.map(id=>[id,fields[id].value]))};
+  const draft={farm:$("farm").value,manager:$("manager").value,date:$("date").value,...Object.fromEntries(IDS.map(id=>[id,fields[id].value]))};
   localStorage.setItem("recoleccionDraft",JSON.stringify(draft));
 }
 function restore(){
   try{
     const d=JSON.parse(localStorage.getItem("recoleccionDraft")||"{}");
-    ["farm","date",...IDS].forEach(id=>{if(d[id]!==undefined)$(id).value=d[id];});
+    ["farm","manager","date",...IDS].forEach(id=>{if(d[id]!==undefined)$(id).value=d[id];});
   }catch{}
   $("scriptUrl").value=localStorage.getItem("recoleccionScriptUrl")||DEFAULT_SCRIPT_URL;
   if(!$("date").value)$("date").value=new Date().toISOString().slice(0,10);
@@ -97,6 +97,11 @@ async function transmit(item){
 }
 async function saveJourney(){
   if(!current)return;
+  if(!$("manager").value.trim()){
+    toast("Escribe el nombre del encargado antes de guardar.");
+    $("manager").focus();
+    return;
+  }
   const item=payload();
   try{await transmit(item);toast("Jornada enviada a Google Sheets.");}
   catch{setQueue([...queue(),item]);toast("Sin cobertura: jornada guardada como pendiente.");}
@@ -111,10 +116,17 @@ async function sync(){
 function toast(text){const el=$("toast");el.textContent=text;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),3600);}
 function network(){const on=navigator.onLine;$("networkBadge").textContent=on?"En línea":"Sin cobertura";$("networkBadge").classList.toggle("offline",!on);if(on)sync();}
 IDS.forEach(id=>fields[id].addEventListener("input",()=>{saveDraft();calculate();}));
-["farm","date"].forEach(id=>$(id).addEventListener("input",saveDraft));
+["farm","manager","date"].forEach(id=>$(id).addEventListener("input",()=>{
+  saveDraft();
+  if(current){
+    current.farm=$("farm").value.trim();
+    current.manager=$("manager").value.trim();
+    current.date=$("date").value;
+  }
+}));
 $("saveBtn").addEventListener("click",saveJourney);
 $("syncBtn").addEventListener("click",sync);
-$("clearBtn").addEventListener("click",()=>{IDS.forEach(id=>fields[id].value=id==="kgPerBox"?"18,5":"");$("farm").value="";saveDraft();calculate();});
+$("clearBtn").addEventListener("click",()=>{IDS.forEach(id=>fields[id].value=id==="kgPerBox"?"18,5":"");$("farm").value="";$("manager").value="";saveDraft();calculate();});
 $("saveSettings").addEventListener("click",()=>{const url=$("scriptUrl").value.trim();localStorage.setItem("recoleccionScriptUrl",url||DEFAULT_SCRIPT_URL);$("scriptUrl").value=url||DEFAULT_SCRIPT_URL;toast("Configuración guardada.");sync();});
 addEventListener("online",network);addEventListener("offline",network);
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js"));

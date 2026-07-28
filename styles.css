@@ -10,3 +10,5 @@
 .brand-mark i:nth-child(3){background:#f6a800;transform:rotate(180deg)}
 .brand-mark i:nth-child(4){background:#70a52a;transform:rotate(270deg)}
 @media(max-width:720px){.brand>div:not(.brand-mark){display:none}.brand-mark{display:block!important}}
+.context-card{grid-template-columns:1.2fr 1.2fr .8fr}
+@media(max-width:720px){.context-card{grid-template-columns:1fr}}
