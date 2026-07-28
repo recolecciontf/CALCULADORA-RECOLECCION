@@ -29,8 +29,7 @@ La primera jornada enviada creará automáticamente la pestaña `Jornadas` y sus
 ## 3. Conexión con Google Sheets
 
 La dirección de Google Apps Script ya está incluida en esta versión. Los trabajadores no tienen que configurar nada en sus móviles.
-
-El apartado **Configuración de Google Sheets** permite sustituirla más adelante si se crea una implementación nueva.
+La configuración está oculta y no puede modificarse desde la aplicación.
 
 ## 4. Instalarla como una app
 

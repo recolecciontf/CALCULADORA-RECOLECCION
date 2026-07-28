@@ -110,7 +110,6 @@ function restore(){
     if(d.species)$("species").value=d.species;
     updateVarieties(d.variety||"");
   }catch{}
-  $("scriptUrl").value=localStorage.getItem("recoleccionScriptUrl")||DEFAULT_SCRIPT_URL;
   if(!$("date").value)$("date").value=new Date().toISOString().slice(0,10);
   calculate();updatePending();
 }
@@ -121,9 +120,7 @@ function payload(){
   return {...current,species:$("species").value,variety:$("variety").value,timestamp:new Date().toISOString(),margin:MARGIN,status:current.solvedField==="targetCost"?"calculado":current.difference<=MARGIN?"dentro del margen":"fuera del margen"};
 }
 async function transmit(item){
-  const url=localStorage.getItem("recoleccionScriptUrl")||DEFAULT_SCRIPT_URL;
-  if(!url)throw new Error("config");
-  await fetch(url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(item)});
+  await fetch(DEFAULT_SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(item)});
 }
 async function saveJourney(){
   if(!current)return;
@@ -174,7 +171,6 @@ $("variety").addEventListener("change",saveDraft);
 $("saveBtn").addEventListener("click",saveJourney);
 $("syncBtn").addEventListener("click",sync);
 $("clearBtn").addEventListener("click",()=>{IDS.forEach(id=>fields[id].value=id==="kgPerBox"?"18,5":"");$("farm").value="";$("manager").value="";$("species").value="";updateVarieties();saveDraft();calculate();});
-$("saveSettings").addEventListener("click",()=>{const url=$("scriptUrl").value.trim();localStorage.setItem("recoleccionScriptUrl",url||DEFAULT_SCRIPT_URL);$("scriptUrl").value=url||DEFAULT_SCRIPT_URL;toast("Configuración guardada.");sync();});
 addEventListener("online",network);addEventListener("offline",network);
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js"));
 restore();network();

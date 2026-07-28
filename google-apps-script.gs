@@ -1,3 +1,4 @@
+// Calculadora de recolección — versión con encargado, especie y variedad.
 const SHEET_NAME = 'Jornadas';
 
 function doPost(e) {
